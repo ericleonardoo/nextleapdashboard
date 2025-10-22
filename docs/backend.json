@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Client": {
+      "title": "Client",
+      "description": "Represents a client of the agency.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Client's full name." },
+        "email": { "type": "string", "format": "email", "description": "Client's primary email." },
+        "phone": { "type": "string", "description": "Client's phone number." },
+        "websiteName": { "type": "string", "description": "Name of the client's website." },
+        "websiteUrl": { "type": "string", "format": "uri", "description": "URL of the client's website." },
+        "productType": { "type": "string", "enum": ["Assinatura", "Site Único"] },
+        "plan": { "type": "string", "enum": ["Básico", "VIP"] },
+        "paymentType": { "type": "string", "enum": ["Mensal", "Trimestral", "Anual"] },
+        "price": { "type": "number", "description": "Price for one-time payment sites." },
+        "notes": { "type": "string", "description": "Additional notes about the client." },
+        "status": { "type": "string", "enum": ["Ativo", "Pendente", "Cancelado", "Pago"] },
+        "subscriptionDate": { "type": "string", "format": "date-time", "description": "Date the client subscribed." },
+        "paymentDate": { "type": "string", "format": "date-time", "description": "Next payment due date." },
+        "services": { 
+          "type": "array", 
+          "items": { "$ref": "#/entities/Service" }
+        }
+      },
+      "required": ["name", "email", "productType", "status", "subscriptionDate"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Represents a service rendered to a client.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "version": { "type": "string" }
+      },
+      "required": ["description", "price", "date"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Represents a project for a client.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "clientId": { "type": "string", "description": "Reference to the Client ID." },
+        "status": { "type": "string", "enum": ["Briefing", "Em Desenvolvimento", "Aguardando Aprovação", "Concluído"] },
+        "briefing": { "type": "string" },
+        "tasks": { 
+          "type": "array", 
+          "items": { "$ref": "#/entities/ProjectTask" }
+        },
+        "deadline": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "clientId", "status", "briefing", "createdAt"]
+    },
+    "ProjectTask": {
+      "title": "Project Task",
+      "description": "A single task within a project.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "completed": { "type": "boolean" }
+      },
+      "required": ["text", "completed"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Represents a business expense.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["Comum", "Fixo", "Mensal", "Anual"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["description", "amount", "type", "date"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Stores individual client documents."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Stores individual project documents."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Stores individual expense documents."
+    }
+  }
+}
